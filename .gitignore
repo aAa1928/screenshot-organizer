@@ -28,6 +28,9 @@ bin/
 out/
 target/
 
+# Imported screenshots
+/screenshots/
+
 # IDE files
 .vscode/
 .idea/

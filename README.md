@@ -54,7 +54,7 @@ The MVP uses local files and does not require an external API or internet connec
 
 ## Project Status
 
-Milestones 1 and 2 are complete. The Swing window opens with an empty gallery, an Import Screenshots button, a search field, and an empty Tags panel. Import, search, and tag management are planned for later milestones.
+Milestones 1 through 3 are complete. The app can import PNG and JPEG files into a local collection. Gallery previews, tag management, JSON metadata, and search come in later milestones.
 
 ## Run the Application
 
@@ -65,3 +65,5 @@ mvn clean compile exec:java
 ```
 
 The Screenshot Organizer window opens. Close it to end the Maven run.
+
+Click **Import Screenshots** to select one or more PNG, JPG, or JPEG files. The app copies them into the `screenshots/` folder in the project. The gallery lists the filenames and total saved count after each import and when you reopen the app. If a filename is already taken, the new copy gets a numbered suffix, such as `example-2.png`. The originals stay in place.
