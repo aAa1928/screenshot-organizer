@@ -54,4 +54,14 @@ The MVP uses local files and does not require an external API or internet connec
 
 ## Project Status
 
-Planning and repository setup are in progress. The application is not yet implemented.
+Milestones 1 and 2 are complete. The Swing window opens with an empty gallery, an Import Screenshots button, a search field, and an empty Tags panel. Import, search, and tag management are planned for later milestones.
+
+## Run the Application
+
+With JDK 21 and Maven installed, run this command from the project root:
+
+```sh
+mvn clean compile exec:java
+```
+
+The Screenshot Organizer window opens. Close it to end the Maven run.
