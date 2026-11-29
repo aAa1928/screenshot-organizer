@@ -64,26 +64,44 @@ All eight MVP milestones are complete. The app imports PNG and JPEG files, shows
 
 ## MVP Submission
 
-- [Download the runnable MVP JAR](releases/mvp/screenshot-organizer-mvp.jar)
-- [Browse the MVP source at commit `da9f4cd`](https://github.com/aAa1928/screenshot-organizer/tree/da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf)
+### Run the packaged MVP
 
-With Java 21 installed, run the downloaded JAR from its own folder to keep its screenshot collection separate:
+Install Java 21 and check it with `java -version`. With Git installed, open a terminal in the folder where you want to keep the project and run:
 
 ```sh
-java -jar screenshot-organizer-mvp.jar
+git clone https://github.com/aAa1928/screenshot-organizer.git screenshot-organizer-mvp
+cd screenshot-organizer-mvp
+java -jar releases/mvp/screenshot-organizer-mvp.jar
 ```
 
-## Run the Application
+You can also [download the MVP JAR directly](releases/mvp/screenshot-organizer-mvp.jar?raw=true). Save it in its own folder, open a terminal in that folder, and run `java -jar screenshot-organizer-mvp.jar`. The JAR includes its dependencies and runs without Maven.
 
-With JDK 21 and Maven installed, run this command from the project root:
+### Run the exact MVP source
+
+[Browse the MVP source at commit `da9f4cd`](https://github.com/aAa1928/screenshot-organizer/tree/da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf). To build it locally, install Git, JDK 21, and Maven. Open a terminal in the folder where you want to keep a separate copy of the MVP source and run:
 
 ```sh
+git clone https://github.com/aAa1928/screenshot-organizer.git screenshot-organizer-mvp-source
+cd screenshot-organizer-mvp-source
+git checkout --detach da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf
 mvn clean compile exec:java
 ```
 
-The Screenshot Organizer window opens. Close it to end the Maven run.
+## Run the Current Version from Source
 
-Click **Import Screenshots** to select one or more PNG, JPG, or JPEG files. The app copies them into the `screenshots/` folder in the project. If a filename is already taken, the new copy gets a numbered suffix, such as `example-2.png`. The originals stay in place.
+With Git, JDK 21, and Maven installed, run the following from the folder where you want to keep the project. If you already cloned the repository, open its root folder and run only the Maven command.
+
+```sh
+git clone https://github.com/aAa1928/screenshot-organizer.git
+cd screenshot-organizer
+mvn clean compile exec:java
+```
+
+## Use the Application
+
+The Screenshot Organizer window opens. Close the window to exit.
+
+Click **Import Screenshots** to select one or more PNG, JPG, or JPEG files. The app copies them into a `screenshots/` folder in the directory you ran the command from. If a filename is already taken, the new copy gets a numbered suffix, such as `example-2.png`. The originals stay in place.
 
 The gallery shows previews and the total saved count after each import and when you reopen the app. Select a preview and click **Open Screenshot**, press Enter, or double-click the preview. The viewer shows the image at its original size. Scroll to see any part that extends beyond the window.
 
@@ -92,6 +110,10 @@ Select a screenshot to see its tags. Type a tag in the **New tag** field and cli
 The app saves screenshot filenames and their tags in `screenshots/collection.json`. Changes save automatically. When you reopen the app, the gallery shows the images from `screenshots/`, including files imported before JSON saving was added. Select a screenshot to see its saved tags.
 
 Type in **Search tags** to filter the gallery as you type. A screenshot matches when any of its tags contains the search text, regardless of capitalization. For example, `lec` finds `Lecture Notes`. Clear the field to show all screenshots again.
+
+## Quick MVP Check
+
+Import a PNG or JPEG, select its preview, and add a tag such as `Lecture Notes`. Close and reopen the app from the same folder, then type `lec` in **Search tags**. The screenshot should appear. Select it to see its saved tag, then open it at full size.
 
 ## Troubleshooting
 
