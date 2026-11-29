@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Consumer;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.ImageIcon;
@@ -96,6 +97,19 @@ class ScreenshotGallery extends JPanel {
         add(footer, BorderLayout.SOUTH);
     }
 
+    void addSelectionListener(Consumer<Path> listener) {
+        screenshotList.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                listener.accept(selectedFile());
+            }
+        });
+    }
+
+    private Path selectedFile() {
+        GalleryEntry selected = screenshotList.getSelectedValue();
+        return selected == null ? null : selected.file();
+    }
+
     void refresh() {
         if (galleryLoader != null) {
             galleryLoader.cancel(true);
@@ -126,7 +140,15 @@ class ScreenshotGallery extends JPanel {
                 }
                 try {
                     List<GalleryEntry> entries = get();
-                    screenshotList.setListData(entries.toArray(GalleryEntry[]::new));
+                    Path selected = selectedFile();
+                    screenshotList.setValueIsAdjusting(true);
+                    try {
+                        screenshotList.setListData(entries.toArray(GalleryEntry[]::new));
+                        entries.stream().filter(entry -> entry.file().equals(selected)).findFirst()
+                                .ifPresent(entry -> screenshotList.setSelectedValue(entry, true));
+                    } finally {
+                        screenshotList.setValueIsAdjusting(false);
+                    }
                     galleryMessage.setText(switch (entries.size()) {
                         case 0 -> "No screenshots yet";
                         case 1 -> "1 saved screenshot";

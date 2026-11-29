@@ -1,7 +1,6 @@
 package organizer;
 
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.io.File;
 import java.io.IOException;
@@ -9,7 +8,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
-import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -40,9 +38,8 @@ public class ScreenshotOrganizer extends JFrame {
         toolbar.add(searchLabel);
         toolbar.add(searchField);
 
-        JPanel tags = new JPanel();
-        tags.setBorder(BorderFactory.createTitledBorder("Tags"));
-        tags.setPreferredSize(new Dimension(180, 0));
+        ScreenshotTags tags = new ScreenshotTags();
+        gallery.addSelectionListener(tags::showTags);
 
         add(toolbar, BorderLayout.NORTH);
         add(gallery, BorderLayout.CENTER);

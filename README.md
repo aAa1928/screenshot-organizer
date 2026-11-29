@@ -54,7 +54,7 @@ The MVP uses local files and does not require an external API or internet connec
 
 ## Project Status
 
-Milestones 1 through 4 are complete. The app imports PNG and JPEG files, shows previews of saved screenshots, and opens them at full size. Tag management, JSON metadata, and search come in later milestones.
+Milestones 1 through 5 are complete. The app imports PNG and JPEG files, shows previews, opens screenshots at full size, and lets you manage tags. Tags last for the current session. JSON saving and tag search come in later milestones.
 
 ## Run the Application
 
@@ -69,3 +69,5 @@ The Screenshot Organizer window opens. Close it to end the Maven run.
 Click **Import Screenshots** to select one or more PNG, JPG, or JPEG files. The app copies them into the `screenshots/` folder in the project. If a filename is already taken, the new copy gets a numbered suffix, such as `example-2.png`. The originals stay in place.
 
 The gallery shows previews and the total saved count after each import and when you reopen the app. Select a preview and click **Open Screenshot**, press Enter, or double-click the preview. The viewer shows the image at its original size. Scroll to see any part that extends beyond the window.
+
+Select a screenshot to see its tags. Type a tag in the **New tag** field and click **Add** or press Enter. Select an existing tag and click **Edit** to rename it or **Remove** to delete it. Tags can contain spaces, and duplicate tags on the same screenshot are treated as the same regardless of capitalization.
