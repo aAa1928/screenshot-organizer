@@ -56,6 +56,17 @@ The MVP uses local files and does not require an external API or internet connec
 
 All eight MVP milestones are complete. The app imports PNG and JPEG files, shows previews, opens screenshots at full size, and saves and searches tags.
 
+## MVP Submission
+
+- [Download the runnable MVP JAR](releases/mvp/screenshot-organizer-mvp.jar)
+- [Browse the MVP source at commit `da9f4cd`](https://github.com/aAa1928/screenshot-organizer/tree/da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf)
+
+With Java 21 installed, run the downloaded JAR from its own folder to keep its screenshot collection separate:
+
+```sh
+java -jar screenshot-organizer-mvp.jar
+```
+
 ## Run the Application
 
 With JDK 21 and Maven installed, run this command from the project root:
