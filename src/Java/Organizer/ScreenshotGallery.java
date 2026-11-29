@@ -37,15 +37,17 @@ import javax.swing.UIManager;
 
 class ScreenshotGallery extends JPanel {
     private final ScreenshotImporter importer;
+    private final ScreenshotMetadata metadata;
     private final JList<GalleryEntry> screenshotList = new JList<>();
     private final JLabel galleryMessage = new JLabel("Loading screenshots...");
     private final JButton openButton = new JButton("Open Screenshot");
     private SwingWorker<List<GalleryEntry>, Void> galleryLoader;
     private boolean opening;
 
-    ScreenshotGallery(ScreenshotImporter importer) {
+    ScreenshotGallery(ScreenshotImporter importer, ScreenshotMetadata metadata) {
         super(new BorderLayout());
         this.importer = importer;
+        this.metadata = metadata;
         setBorder(BorderFactory.createTitledBorder("Gallery"));
 
         screenshotList.setLayoutOrientation(JList.HORIZONTAL_WRAP);
@@ -154,6 +156,9 @@ class ScreenshotGallery extends JPanel {
                         case 1 -> "1 saved screenshot";
                         default -> entries.size() + " saved screenshots";
                     });
+                    metadata.includeScreenshots(entries.stream().map(GalleryEntry::file).toList());
+                } catch (IOException exception) {
+                    galleryMessage.setText("Could not save the collection");
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException exception) {

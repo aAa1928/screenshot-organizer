@@ -4,11 +4,10 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
@@ -22,7 +21,7 @@ import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 
 class ScreenshotTags extends JPanel {
-    private final Map<Path, List<String>> tagsByScreenshot = new HashMap<>();
+    private final ScreenshotMetadata metadata;
     private final JList<String> tagList = new JList<>();
     private final JLabel message = new JLabel("Select a screenshot");
     private final JTextField newTag = new JTextField();
@@ -31,8 +30,9 @@ class ScreenshotTags extends JPanel {
     private final JButton removeButton = new JButton("Remove");
     private Path selectedScreenshot;
 
-    ScreenshotTags() {
+    ScreenshotTags(ScreenshotMetadata metadata) {
         super(new BorderLayout(0, 6));
+        this.metadata = metadata;
         setBorder(BorderFactory.createTitledBorder("Tags"));
         setPreferredSize(new Dimension(230, 0));
 
@@ -62,7 +62,7 @@ class ScreenshotTags extends JPanel {
         editor.add(newTag, BorderLayout.CENTER);
         editor.add(buttons, BorderLayout.SOUTH);
         add(editor, BorderLayout.SOUTH);
-        updateControls();
+        refreshTags();
     }
 
     void showTags(Path screenshot) {
@@ -75,9 +75,11 @@ class ScreenshotTags extends JPanel {
     }
 
     private void refreshTags() {
-        List<String> tags = tagsByScreenshot.getOrDefault(selectedScreenshot, List.of());
+        List<String> tags = selectedScreenshot == null ? List.of() : metadata.tagsFor(selectedScreenshot);
         tagList.setListData(tags.toArray(String[]::new));
-        if (selectedScreenshot == null) {
+        if (!metadata.isAvailable()) {
+            message.setText("Could not load saved tags");
+        } else if (selectedScreenshot == null) {
             message.setText("Select a screenshot");
         } else {
             message.setText(tags.isEmpty() ? "No tags yet" : " ");
@@ -86,7 +88,7 @@ class ScreenshotTags extends JPanel {
     }
 
     private void updateControls() {
-        boolean hasScreenshot = selectedScreenshot != null;
+        boolean hasScreenshot = metadata.isAvailable() && selectedScreenshot != null;
         boolean hasTag = hasScreenshot && !tagList.isSelectionEmpty();
         newTag.setEnabled(hasScreenshot);
         addButton.setEnabled(hasScreenshot);
@@ -116,7 +118,7 @@ class ScreenshotTags extends JPanel {
             return false;
         }
 
-        List<String> tags = tagsByScreenshot.computeIfAbsent(selectedScreenshot, file -> new ArrayList<>());
+        List<String> tags = new ArrayList<>(metadata.tagsFor(selectedScreenshot));
         for (int index = 0; index < tags.size(); index++) {
             if (index != replaceIndex && tags.get(index).equalsIgnoreCase(tag)) {
                 message.setText("That tag already exists.");
@@ -131,18 +133,28 @@ class ScreenshotTags extends JPanel {
         } else {
             tags.set(replaceIndex, tag);
         }
-        refreshTags();
+        if (!storeTags(tags)) {
+            return false;
+        }
         tagList.setSelectedIndex(index);
         tagList.ensureIndexIsVisible(index);
         return true;
     }
 
     private void removeTag() {
-        List<String> tags = tagsByScreenshot.get(selectedScreenshot);
+        List<String> tags = new ArrayList<>(metadata.tagsFor(selectedScreenshot));
         tags.remove(tagList.getSelectedIndex());
-        if (tags.isEmpty()) {
-            tagsByScreenshot.remove(selectedScreenshot);
+        storeTags(tags);
+    }
+
+    private boolean storeTags(List<String> tags) {
+        try {
+            metadata.saveTags(selectedScreenshot, tags);
+            refreshTags();
+            return true;
+        } catch (IOException exception) {
+            message.setText("Could not save tags.");
+            return false;
         }
-        refreshTags();
     }
 }

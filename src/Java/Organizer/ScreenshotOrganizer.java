@@ -21,9 +21,11 @@ import javax.swing.SwingWorker;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class ScreenshotOrganizer extends JFrame {
+    private static final Path SCREENSHOTS_FOLDER = Path.of("screenshots");
     private final JButton importButton = new JButton("Import Screenshots");
-    private final ScreenshotImporter importer = new ScreenshotImporter(Path.of("screenshots"));
-    private final ScreenshotGallery gallery = new ScreenshotGallery(importer);
+    private final ScreenshotImporter importer = new ScreenshotImporter(SCREENSHOTS_FOLDER);
+    private final ScreenshotMetadata metadata = new ScreenshotMetadata(SCREENSHOTS_FOLDER.resolve("collection.json"));
+    private final ScreenshotGallery gallery = new ScreenshotGallery(importer, metadata);
 
     public ScreenshotOrganizer() {
         super("Screenshot Organizer");
@@ -38,7 +40,7 @@ public class ScreenshotOrganizer extends JFrame {
         toolbar.add(searchLabel);
         toolbar.add(searchField);
 
-        ScreenshotTags tags = new ScreenshotTags();
+        ScreenshotTags tags = new ScreenshotTags(metadata);
         gallery.addSelectionListener(tags::showTags);
 
         add(toolbar, BorderLayout.NORTH);
