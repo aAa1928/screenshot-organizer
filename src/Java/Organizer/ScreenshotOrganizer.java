@@ -18,6 +18,8 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingWorker;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class ScreenshotOrganizer extends JFrame {
@@ -35,12 +37,29 @@ public class ScreenshotOrganizer extends JFrame {
         importButton.addActionListener(event -> chooseScreenshots());
         toolbar.add(importButton);
         JTextField searchField = new JTextField(24);
-        JLabel searchLabel = new JLabel("Search:");
+        JLabel searchLabel = new JLabel("Search tags:");
         searchLabel.setLabelFor(searchField);
+        searchField.setEnabled(metadata.isAvailable());
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent event) {
+                gallery.setSearchQuery(searchField.getText());
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent event) {
+                gallery.setSearchQuery(searchField.getText());
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent event) {
+                // A plain text field has no formatting changes.
+            }
+        });
         toolbar.add(searchLabel);
         toolbar.add(searchField);
 
-        ScreenshotTags tags = new ScreenshotTags(metadata);
+        ScreenshotTags tags = new ScreenshotTags(metadata, gallery::updateSearchResults);
         gallery.addSelectionListener(tags::showTags);
 
         add(toolbar, BorderLayout.NORTH);

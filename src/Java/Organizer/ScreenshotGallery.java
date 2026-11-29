@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
@@ -39,9 +40,12 @@ class ScreenshotGallery extends JPanel {
     private final ScreenshotImporter importer;
     private final ScreenshotMetadata metadata;
     private final JList<GalleryEntry> screenshotList = new JList<>();
-    private final JLabel galleryMessage = new JLabel("Loading screenshots...");
+    private final JLabel galleryMessage = new JLabel();
     private final JButton openButton = new JButton("Open Screenshot");
     private SwingWorker<List<GalleryEntry>, Void> galleryLoader;
+    private List<GalleryEntry> screenshots = List.of();
+    private String searchQuery = "";
+    private String galleryStatus = "Loading screenshots...";
     private boolean opening;
 
     ScreenshotGallery(ScreenshotImporter importer, ScreenshotMetadata metadata) {
@@ -93,6 +97,7 @@ class ScreenshotGallery extends JPanel {
         JPanel footer = new JPanel(new BorderLayout(8, 0));
         footer.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 0));
         footer.add(galleryMessage, BorderLayout.CENTER);
+        galleryMessage.setText(galleryStatus);
         footer.add(actions, BorderLayout.EAST);
 
         add(new JScrollPane(screenshotList), BorderLayout.CENTER);
@@ -110,6 +115,44 @@ class ScreenshotGallery extends JPanel {
     private Path selectedFile() {
         GalleryEntry selected = screenshotList.getSelectedValue();
         return selected == null ? null : selected.file();
+    }
+
+    void setSearchQuery(String query) {
+        searchQuery = query.strip().toLowerCase(Locale.ROOT);
+        updateSearchResults();
+    }
+
+    void updateSearchResults() {
+        List<GalleryEntry> results = screenshots;
+        if (!searchQuery.isEmpty()) {
+            results = screenshots.stream()
+                    .filter(entry -> metadata.tagsFor(entry.file()).stream()
+                            .anyMatch(tag -> tag.toLowerCase(Locale.ROOT).contains(searchQuery)))
+                    .toList();
+        }
+
+        Path selected = selectedFile();
+        screenshotList.setValueIsAdjusting(true);
+        try {
+            screenshotList.setListData(results.toArray(GalleryEntry[]::new));
+            results.stream().filter(entry -> entry.file().equals(selected)).findFirst()
+                    .ifPresent(entry -> screenshotList.setSelectedValue(entry, true));
+        } finally {
+            screenshotList.setValueIsAdjusting(false);
+        }
+
+        if (galleryStatus != null) {
+            galleryMessage.setText(galleryStatus);
+        } else if (!searchQuery.isEmpty()) {
+            galleryMessage.setText(results.isEmpty() ? "No matching screenshots"
+                    : results.size() + " of " + screenshots.size() + " screenshots");
+        } else {
+            galleryMessage.setText(switch (screenshots.size()) {
+                case 0 -> "No screenshots yet";
+                case 1 -> "1 saved screenshot";
+                default -> screenshots.size() + " saved screenshots";
+            });
+        }
     }
 
     void refresh() {
@@ -141,29 +184,17 @@ class ScreenshotGallery extends JPanel {
                     return;
                 }
                 try {
-                    List<GalleryEntry> entries = get();
-                    Path selected = selectedFile();
-                    screenshotList.setValueIsAdjusting(true);
-                    try {
-                        screenshotList.setListData(entries.toArray(GalleryEntry[]::new));
-                        entries.stream().filter(entry -> entry.file().equals(selected)).findFirst()
-                                .ifPresent(entry -> screenshotList.setSelectedValue(entry, true));
-                    } finally {
-                        screenshotList.setValueIsAdjusting(false);
-                    }
-                    galleryMessage.setText(switch (entries.size()) {
-                        case 0 -> "No screenshots yet";
-                        case 1 -> "1 saved screenshot";
-                        default -> entries.size() + " saved screenshots";
-                    });
-                    metadata.includeScreenshots(entries.stream().map(GalleryEntry::file).toList());
+                    screenshots = get();
+                    metadata.includeScreenshots(screenshots.stream().map(GalleryEntry::file).toList());
+                    galleryStatus = null;
                 } catch (IOException exception) {
-                    galleryMessage.setText("Could not save the collection");
+                    galleryStatus = "Could not save the collection";
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException exception) {
-                    galleryMessage.setText("Could not load the screenshots");
+                    galleryStatus = "Could not load the screenshots";
                 }
+                updateSearchResults();
             }
         };
         galleryLoader.execute();

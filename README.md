@@ -54,7 +54,7 @@ The MVP uses local files and does not require an external API or internet connec
 
 ## Project Status
 
-Milestones 1 through 6 are complete. The app imports PNG and JPEG files, shows previews, opens screenshots at full size, and restores saved tags when it restarts. Tag search comes in a later milestone.
+Milestones 1 through 7 are complete. The app imports PNG and JPEG files, shows previews, opens screenshots at full size, and saves and searches tags.
 
 ## Run the Application
 
@@ -73,3 +73,5 @@ The gallery shows previews and the total saved count after each import and when 
 Select a screenshot to see its tags. Type a tag in the **New tag** field and click **Add** or press Enter. Select an existing tag and click **Edit** to rename it or **Remove** to delete it. Tags can contain spaces, and duplicate tags on the same screenshot are treated as the same regardless of capitalization.
 
 The app saves screenshot filenames and their tags in `screenshots/collection.json`. Changes save automatically. When you reopen the app, the gallery shows the images from `screenshots/`, including files imported before JSON saving was added. Select a screenshot to see its saved tags.
+
+Type in **Search tags** to filter the gallery as you type. A screenshot matches when any of its tags contains the search text, regardless of capitalization. For example, `lec` finds `Lecture Notes`. Clear the field to show all screenshots again.

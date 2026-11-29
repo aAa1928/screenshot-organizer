@@ -22,6 +22,7 @@ import javax.swing.ListSelectionModel;
 
 class ScreenshotTags extends JPanel {
     private final ScreenshotMetadata metadata;
+    private final Runnable tagsChanged;
     private final JList<String> tagList = new JList<>();
     private final JLabel message = new JLabel("Select a screenshot");
     private final JTextField newTag = new JTextField();
@@ -30,9 +31,10 @@ class ScreenshotTags extends JPanel {
     private final JButton removeButton = new JButton("Remove");
     private Path selectedScreenshot;
 
-    ScreenshotTags(ScreenshotMetadata metadata) {
+    ScreenshotTags(ScreenshotMetadata metadata, Runnable tagsChanged) {
         super(new BorderLayout(0, 6));
         this.metadata = metadata;
+        this.tagsChanged = tagsChanged;
         setBorder(BorderFactory.createTitledBorder("Tags"));
         setPreferredSize(new Dimension(230, 0));
 
@@ -138,13 +140,16 @@ class ScreenshotTags extends JPanel {
         }
         tagList.setSelectedIndex(index);
         tagList.ensureIndexIsVisible(index);
+        tagsChanged.run();
         return true;
     }
 
     private void removeTag() {
         List<String> tags = new ArrayList<>(metadata.tagsFor(selectedScreenshot));
         tags.remove(tagList.getSelectedIndex());
-        storeTags(tags);
+        if (storeTags(tags)) {
+            tagsChanged.run();
+        }
     }
 
     private boolean storeTags(List<String> tags) {
