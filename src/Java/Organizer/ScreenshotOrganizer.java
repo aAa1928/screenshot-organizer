@@ -17,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -69,6 +70,13 @@ public class ScreenshotOrganizer extends JFrame {
         setSize(800, 500);
         setLocationRelativeTo(null);
         gallery.refresh();
+        if (!metadata.isAvailable()) {
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(this,
+                    "Could not read screenshots/collection.json.\n"
+                            + "You can still browse and open screenshots. Tag editing and search are disabled.\n"
+                            + "Check the file or restore a backup, then restart the app.",
+                    "Saved Tags Unavailable", JOptionPane.WARNING_MESSAGE));
+        }
     }
 
     private void chooseScreenshots() {
@@ -125,7 +133,8 @@ public class ScreenshotOrganizer extends JFrame {
             details.setEditable(false);
             details.setLineWrap(true);
             details.setWrapStyleWord(true);
-            Object[] message = {"Some files could not be imported.", new JScrollPane(details)};
+            Object[] message = {"The files below could not be imported. Any successful imports are in the gallery.",
+                    new JScrollPane(details)};
             JOptionPane.showMessageDialog(this, message, "Import Screenshots", JOptionPane.WARNING_MESSAGE);
         }
     }

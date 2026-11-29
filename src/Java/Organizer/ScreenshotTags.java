@@ -158,7 +158,7 @@ class ScreenshotTags extends JPanel {
             refreshTags();
             return true;
         } catch (IOException exception) {
-            message.setText("Could not save tags.");
+            message.setText("Can't save. Check folder access.");
             return false;
         }
     }

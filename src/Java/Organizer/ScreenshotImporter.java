@@ -87,6 +87,8 @@ class ScreenshotImporter {
             } finally {
                 reader.dispose();
             }
+        } catch (IllegalArgumentException exception) {
+            throw new IOException("The file is not a readable image.", exception);
         }
     }
 

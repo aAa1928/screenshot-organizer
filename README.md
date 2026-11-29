@@ -54,7 +54,7 @@ The MVP uses local files and does not require an external API or internet connec
 
 ## Project Status
 
-Milestones 1 through 7 are complete. The app imports PNG and JPEG files, shows previews, opens screenshots at full size, and saves and searches tags.
+All eight MVP milestones are complete. The app imports PNG and JPEG files, shows previews, opens screenshots at full size, and saves and searches tags.
 
 ## Run the Application
 
@@ -75,3 +75,10 @@ Select a screenshot to see its tags. Type a tag in the **New tag** field and cli
 The app saves screenshot filenames and their tags in `screenshots/collection.json`. Changes save automatically. When you reopen the app, the gallery shows the images from `screenshots/`, including files imported before JSON saving was added. Select a screenshot to see its saved tags.
 
 Type in **Search tags** to filter the gallery as you type. A screenshot matches when any of its tags contains the search text, regardless of capitalization. For example, `lec` finds `Lecture Notes`. Clear the field to show all screenshots again.
+
+## Troubleshooting
+
+- **An image failed to import.** Check that the file opens in an image viewer and is a PNG or JPEG. Renaming an extension does not convert the image. If you selected several files, the import dialog lists the ones that failed.
+- **A preview shows a warning icon or an image won't open.** Check the copy in `screenshots/`. If you moved it, restore it to that folder or import the original again. If the copy is unreadable, import a working copy.
+- **Tags couldn't be saved.** Make sure the app can write to `screenshots/` and that another program isn't locking `collection.json`. Retry the tag change once the file is writable.
+- **Saved tags are unavailable.** The app keeps an unreadable `screenshots/collection.json` in place. Close the app, keep a copy of that file, and restore a known-good backup if you have one. Reopen the app to load it again.

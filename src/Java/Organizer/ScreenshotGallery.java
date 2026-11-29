@@ -13,6 +13,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -225,9 +226,15 @@ class ScreenshotGallery extends JPanel {
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException exception) {
+                    boolean missing = Files.notExists(entry.file());
+                    String message = missing
+                            ? entry.filename() + " is missing from the screenshots folder. The gallery will refresh."
+                            : "Could not read " + entry.filename() + ". Check that the file opens in an image viewer.";
                     JOptionPane.showMessageDialog(ScreenshotGallery.this,
-                            "Could not open " + entry.filename() + ".",
-                            "Open Screenshot", JOptionPane.ERROR_MESSAGE);
+                            message, "Open Screenshot", JOptionPane.ERROR_MESSAGE);
+                    if (missing) {
+                        refresh();
+                    }
                 } finally {
                     opening = false;
                     updateOpenButton();
