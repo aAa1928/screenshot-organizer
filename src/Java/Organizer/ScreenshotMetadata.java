@@ -63,6 +63,25 @@ class ScreenshotMetadata {
         save(updated);
     }
 
+    int addTag(List<Path> screenshots, String tag) throws IOException {
+        Map<String, List<String>> updated = new LinkedHashMap<>(tagsByFilename);
+        int added = 0;
+        for (Path screenshot : screenshots) {
+            String filename = screenshot.getFileName().toString();
+            List<String> existing = updated.getOrDefault(filename, List.of());
+            if (existing.stream().noneMatch(tag::equalsIgnoreCase)) {
+                List<String> tags = new ArrayList<>(existing);
+                tags.add(tag);
+                updated.put(filename, List.copyOf(tags));
+                added++;
+            }
+        }
+        if (added > 0) {
+            save(updated);
+        }
+        return added;
+    }
+
     private Map<String, List<String>> load() throws IOException {
         Map<String, List<String>> loaded = new LinkedHashMap<>();
         try (Reader reader = Files.newBufferedReader(file)) {

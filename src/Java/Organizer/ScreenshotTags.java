@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
@@ -29,7 +28,7 @@ class ScreenshotTags extends JPanel {
     private final JButton addButton = new JButton("Add");
     private final JButton editButton = new JButton("Edit");
     private final JButton removeButton = new JButton("Remove");
-    private Path selectedScreenshot;
+    private List<Path> selectedScreenshots = List.of();
 
     ScreenshotTags(ScreenshotMetadata metadata, Runnable tagsChanged) {
         super(new BorderLayout(0, 6));
@@ -67,22 +66,29 @@ class ScreenshotTags extends JPanel {
         refreshTags();
     }
 
-    void showTags(Path screenshot) {
-        if (Objects.equals(selectedScreenshot, screenshot)) {
+    void showTags(List<Path> screenshots) {
+        if (selectedScreenshots.equals(screenshots)) {
             return;
         }
-        selectedScreenshot = screenshot;
+        selectedScreenshots = screenshots;
         newTag.setText("");
         refreshTags();
     }
 
+    private Path singleScreenshot() {
+        return selectedScreenshots.size() == 1 ? selectedScreenshots.getFirst() : null;
+    }
+
     private void refreshTags() {
-        List<String> tags = selectedScreenshot == null ? List.of() : metadata.tagsFor(selectedScreenshot);
+        Path screenshot = singleScreenshot();
+        List<String> tags = screenshot == null ? List.of() : metadata.tagsFor(screenshot);
         tagList.setListData(tags.toArray(String[]::new));
         if (!metadata.isAvailable()) {
             message.setText("Could not load saved tags");
-        } else if (selectedScreenshot == null) {
+        } else if (selectedScreenshots.isEmpty()) {
             message.setText("Select a screenshot");
+        } else if (screenshot == null) {
+            message.setText(selectedScreenshots.size() + " screenshots selected");
         } else {
             message.setText(tags.isEmpty() ? "No tags yet" : " ");
         }
@@ -90,76 +96,104 @@ class ScreenshotTags extends JPanel {
     }
 
     private void updateControls() {
-        boolean hasScreenshot = metadata.isAvailable() && selectedScreenshot != null;
-        boolean hasTag = hasScreenshot && !tagList.isSelectionEmpty();
-        newTag.setEnabled(hasScreenshot);
-        addButton.setEnabled(hasScreenshot);
+        boolean canAdd = metadata.isAvailable() && !selectedScreenshots.isEmpty();
+        boolean hasTag = canAdd && singleScreenshot() != null && !tagList.isSelectionEmpty();
+        newTag.setEnabled(canAdd);
+        addButton.setEnabled(canAdd);
         editButton.setEnabled(hasTag);
         removeButton.setEnabled(hasTag);
     }
 
     private void addTag() {
-        if (selectedScreenshot != null && saveTag(newTag.getText(), -1)) {
-            newTag.setText("");
+        if (!addButton.isEnabled()) {
+            return;
         }
+
+        String tag = newTag.getText().strip();
+        if (tag.isEmpty()) {
+            message.setText("Enter a tag.");
+            return;
+        }
+
+        int added;
+        try {
+            added = metadata.addTag(selectedScreenshots, tag);
+        } catch (IOException exception) {
+            showSaveError();
+            return;
+        }
+
+        boolean single = singleScreenshot() != null;
+        if (added == 0) {
+            message.setText(single ? "That tag already exists." : "All selected already have this tag.");
+            return;
+        }
+
+        newTag.setText("");
+        refreshTags();
+        if (single) {
+            selectTag(tagList.getModel().getSize() - 1);
+        } else {
+            message.setText("Tagged " + added + " of " + selectedScreenshots.size() + " selected");
+        }
+        tagsChanged.run();
     }
 
     private void editTag() {
-        Path screenshot = selectedScreenshot;
+        Path screenshot = singleScreenshot();
         int index = tagList.getSelectedIndex();
         String replacement = JOptionPane.showInputDialog(this, "Edit tag", tagList.getSelectedValue());
-        if (replacement != null && screenshot.equals(selectedScreenshot)) {
-            saveTag(replacement, index);
+        if (replacement == null || !screenshot.equals(singleScreenshot())) {
+            return;
         }
-    }
 
-    private boolean saveTag(String input, int replaceIndex) {
-        String tag = input.strip();
+        String tag = replacement.strip();
         if (tag.isEmpty()) {
             message.setText("Enter a tag.");
-            return false;
+            return;
         }
 
-        List<String> tags = new ArrayList<>(metadata.tagsFor(selectedScreenshot));
-        for (int index = 0; index < tags.size(); index++) {
-            if (index != replaceIndex && tags.get(index).equalsIgnoreCase(tag)) {
+        List<String> tags = new ArrayList<>(metadata.tagsFor(screenshot));
+        for (int other = 0; other < tags.size(); other++) {
+            if (other != index && tags.get(other).equalsIgnoreCase(tag)) {
                 message.setText("That tag already exists.");
-                return false;
+                return;
             }
         }
 
-        int index = replaceIndex;
-        if (replaceIndex < 0) {
-            index = tags.size();
-            tags.add(tag);
-        } else {
-            tags.set(replaceIndex, tag);
-        }
-        if (!storeTags(tags)) {
-            return false;
-        }
-        tagList.setSelectedIndex(index);
-        tagList.ensureIndexIsVisible(index);
-        tagsChanged.run();
-        return true;
-    }
-
-    private void removeTag() {
-        List<String> tags = new ArrayList<>(metadata.tagsFor(selectedScreenshot));
-        tags.remove(tagList.getSelectedIndex());
-        if (storeTags(tags)) {
+        tags.set(index, tag);
+        if (storeTags(screenshot, tags)) {
+            selectTag(index);
             tagsChanged.run();
         }
     }
 
-    private boolean storeTags(List<String> tags) {
+    private void selectTag(int index) {
+        tagList.setSelectedIndex(index);
+        tagList.ensureIndexIsVisible(index);
+    }
+
+    private void removeTag() {
+        Path screenshot = singleScreenshot();
+        List<String> tags = new ArrayList<>(metadata.tagsFor(screenshot));
+        tags.remove(tagList.getSelectedIndex());
+        if (storeTags(screenshot, tags)) {
+            tagsChanged.run();
+        }
+    }
+
+    private boolean storeTags(Path screenshot, List<String> tags) {
         try {
-            metadata.saveTags(selectedScreenshot, tags);
+            metadata.saveTags(screenshot, tags);
             refreshTags();
             return true;
         } catch (IOException exception) {
-            message.setText("Can't save. Check folder access.");
+            showSaveError();
             return false;
         }
+    }
+
+    private void showSaveError() {
+        message.setText("Can't save. Check folder access.");
     }
 }

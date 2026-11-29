@@ -16,8 +16,10 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.BorderFactory;
@@ -59,7 +61,8 @@ class ScreenshotGallery extends JPanel {
         screenshotList.setVisibleRowCount(0);
         screenshotList.setFixedCellWidth(176);
         screenshotList.setFixedCellHeight(132);
-        screenshotList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        screenshotList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
+        screenshotList.setToolTipText("Ctrl-click to select individual screenshots or Shift-click to select a range.");
         screenshotList.setCellRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index,
@@ -75,7 +78,11 @@ class ScreenshotGallery extends JPanel {
                 return this;
             }
         });
-        screenshotList.addListSelectionListener(event -> updateOpenButton());
+        screenshotList.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                updateOpenButton();
+            }
+        });
         screenshotList.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -105,17 +112,16 @@ class ScreenshotGallery extends JPanel {
         add(footer, BorderLayout.SOUTH);
     }
 
-    void addSelectionListener(Consumer<Path> listener) {
+    void addSelectionListener(Consumer<List<Path>> listener) {
         screenshotList.addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) {
-                listener.accept(selectedFile());
+                listener.accept(selectedFiles());
             }
         });
     }
 
-    private Path selectedFile() {
-        GalleryEntry selected = screenshotList.getSelectedValue();
-        return selected == null ? null : selected.file();
+    private List<Path> selectedFiles() {
+        return screenshotList.getSelectedValuesList().stream().map(GalleryEntry::file).toList();
     }
 
     void setSearchQuery(String query) {
@@ -132,12 +138,18 @@ class ScreenshotGallery extends JPanel {
                     .toList();
         }
 
-        Path selected = selectedFile();
+        Set<Path> selected = new HashSet<>(selectedFiles());
         screenshotList.setValueIsAdjusting(true);
         try {
             screenshotList.setListData(results.toArray(GalleryEntry[]::new));
-            results.stream().filter(entry -> entry.file().equals(selected)).findFirst()
-                    .ifPresent(entry -> screenshotList.setSelectedValue(entry, true));
+            for (int index = 0; index < results.size(); index++) {
+                if (selected.contains(results.get(index).file())) {
+                    screenshotList.addSelectionInterval(index, index);
+                }
+            }
+            if (selected.size() == 1) {
+                screenshotList.ensureIndexIsVisible(screenshotList.getSelectedIndex());
+            }
         } finally {
             screenshotList.setValueIsAdjusting(false);
         }
@@ -202,14 +214,14 @@ class ScreenshotGallery extends JPanel {
     }
 
     private void updateOpenButton() {
-        openButton.setEnabled(!opening && !screenshotList.isSelectionEmpty());
+        openButton.setEnabled(!opening && screenshotList.getSelectedIndices().length == 1);
     }
 
     private void openSelectedScreenshot() {
-        GalleryEntry entry = screenshotList.getSelectedValue();
-        if (entry == null || opening) {
+        if (!openButton.isEnabled()) {
             return;
         }
+        GalleryEntry entry = screenshotList.getSelectedValue();
         opening = true;
         updateOpenButton();
 
