@@ -19,7 +19,10 @@ Useful screenshots often get buried in cluttered folders. This project aims to m
 - Recognize text inside screenshots to make their contents searchable.
 - Organize screenshots into named collections.
 - Tag multiple screenshots at once.
-- Detect duplicate screenshots during import.
+
+## Duplicate Prevention
+
+The current version skips an import if the file is identical to one already in the collection, even when the filenames differ. The import dialog names the existing copy. Images that have been edited or re-encoded can still import as separate files.
 
 ## Tech Stack
 

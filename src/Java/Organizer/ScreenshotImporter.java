@@ -11,6 +11,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.FileImageInputStream;
@@ -37,7 +38,8 @@ class ScreenshotImporter {
         }
     }
 
-    void importScreenshot(Path source) throws IOException {
+    // If the import is skipped, return the matching screenshot already in the collection.
+    Optional<Path> importScreenshot(Path source) throws IOException {
         String filename = source.getFileName().toString();
         String format = imageFormat(filename);
         if (format == null || !Files.isRegularFile(source)) {
@@ -51,7 +53,11 @@ class ScreenshotImporter {
         try {
             Files.copy(source, temporaryCopy, StandardCopyOption.REPLACE_EXISTING);
             validateImage(temporaryCopy, format);
-            saveCopy(temporaryCopy, filename.substring(0, extensionStart), extension);
+            Optional<Path> duplicate = DuplicateDetector.findMatch(temporaryCopy, listScreenshots());
+            if (duplicate.isEmpty()) {
+                saveCopy(temporaryCopy, filename.substring(0, extensionStart), extension);
+            }
+            return duplicate;
         } finally {
             Files.deleteIfExists(temporaryCopy);
         }

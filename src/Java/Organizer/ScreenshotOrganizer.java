@@ -97,22 +97,23 @@ public class ScreenshotOrganizer extends JFrame {
         new SwingWorker<List<String>, Void>() {
             @Override
             protected List<String> doInBackground() {
-                List<String> failures = new ArrayList<>();
+                List<String> skipped = new ArrayList<>();
                 for (File file : files) {
                     try {
-                        importer.importScreenshot(file.toPath());
+                        importer.importScreenshot(file.toPath()).ifPresent(existing ->
+                                skipped.add(file.getName() + ": duplicate of " + existing.getFileName()));
                     } catch (IOException exception) {
-                        failures.add(file.getName() + ": " + exception.getMessage());
+                        skipped.add(file.getName() + ": " + exception.getMessage());
                     }
                 }
-                return failures;
+                return skipped;
             }
 
             @Override
             protected void done() {
                 gallery.refresh();
                 try {
-                    showImportFailures(get());
+                    showSkippedImports(get());
                 } catch (InterruptedException exception) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException exception) {
@@ -127,13 +128,13 @@ public class ScreenshotOrganizer extends JFrame {
         }.execute();
     }
 
-    private void showImportFailures(List<String> failures) {
-        if (!failures.isEmpty()) {
-            JTextArea details = new JTextArea(String.join("\n", failures), Math.min(failures.size(), 8), 40);
+    private void showSkippedImports(List<String> skipped) {
+        if (!skipped.isEmpty()) {
+            JTextArea details = new JTextArea(String.join("\n", skipped), Math.min(skipped.size(), 8), 40);
             details.setEditable(false);
             details.setLineWrap(true);
             details.setWrapStyleWord(true);
-            Object[] message = {"The files below could not be imported. Any successful imports are in the gallery.",
+            Object[] message = {"These files were skipped. Successful imports are in the gallery.",
                     new JScrollPane(details)};
             JOptionPane.showMessageDialog(this, message, "Import Screenshots", JOptionPane.WARNING_MESSAGE);
         }
