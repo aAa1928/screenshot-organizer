@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -22,12 +23,12 @@ class ScreenshotImporter {
         this.folder = folder;
     }
 
-    List<String> listScreenshots() throws IOException {
+    List<Path> listScreenshots() throws IOException {
         try (var files = Files.list(folder)) {
             return files.filter(Files::isRegularFile)
-                    .map(file -> file.getFileName().toString())
-                    .filter(filename -> imageFormat(filename) != null)
-                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .filter(file -> imageFormat(file.getFileName().toString()) != null)
+                    .sorted(Comparator.comparing(file -> file.getFileName().toString(),
+                            String.CASE_INSENSITIVE_ORDER))
                     .toList();
         } catch (NoSuchFileException exception) {
             return List.of();

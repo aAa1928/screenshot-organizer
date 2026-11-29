@@ -14,7 +14,6 @@ import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -25,9 +24,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 public class ScreenshotOrganizer extends JFrame {
     private final JButton importButton = new JButton("Import Screenshots");
-    private final JLabel galleryMessage = new JLabel("No screenshots yet", JLabel.CENTER);
-    private final JList<String> screenshotList = new JList<>();
     private final ScreenshotImporter importer = new ScreenshotImporter(Path.of("screenshots"));
+    private final ScreenshotGallery gallery = new ScreenshotGallery(importer);
 
     public ScreenshotOrganizer() {
         super("Screenshot Organizer");
@@ -42,12 +40,6 @@ public class ScreenshotOrganizer extends JFrame {
         toolbar.add(searchLabel);
         toolbar.add(searchField);
 
-        JPanel gallery = new JPanel(new BorderLayout());
-        gallery.setBorder(BorderFactory.createTitledBorder("Gallery"));
-        gallery.add(new JScrollPane(screenshotList), BorderLayout.CENTER);
-        gallery.add(galleryMessage, BorderLayout.SOUTH);
-        refreshGallery();
-
         JPanel tags = new JPanel();
         tags.setBorder(BorderFactory.createTitledBorder("Tags"));
         tags.setPreferredSize(new Dimension(180, 0));
@@ -58,20 +50,7 @@ public class ScreenshotOrganizer extends JFrame {
 
         setSize(800, 500);
         setLocationRelativeTo(null);
-    }
-
-    private void refreshGallery() {
-        try {
-            List<String> screenshots = importer.listScreenshots();
-            screenshotList.setListData(screenshots.toArray(String[]::new));
-            galleryMessage.setText(switch (screenshots.size()) {
-                case 0 -> "No screenshots yet";
-                case 1 -> "1 saved screenshot";
-                default -> screenshots.size() + " saved screenshots";
-            });
-        } catch (IOException exception) {
-            galleryMessage.setText("Could not read the screenshots folder");
-        }
+        gallery.refresh();
     }
 
     private void chooseScreenshots() {
@@ -105,7 +84,7 @@ public class ScreenshotOrganizer extends JFrame {
 
             @Override
             protected void done() {
-                refreshGallery();
+                gallery.refresh();
                 try {
                     showImportFailures(get());
                 } catch (InterruptedException exception) {

@@ -1,0 +1,205 @@
+package organizer;
+
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.FlowLayout;
+import java.awt.GraphicsConfiguration;
+import java.awt.Insets;
+import java.awt.Rectangle;
+import java.awt.Toolkit;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.KeyStroke;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+import javax.swing.UIManager;
+
+class ScreenshotGallery extends JPanel {
+    private final ScreenshotImporter importer;
+    private final JList<GalleryEntry> screenshotList = new JList<>();
+    private final JLabel galleryMessage = new JLabel("Loading screenshots...");
+    private final JButton openButton = new JButton("Open Screenshot");
+    private SwingWorker<List<GalleryEntry>, Void> galleryLoader;
+    private boolean opening;
+
+    ScreenshotGallery(ScreenshotImporter importer) {
+        super(new BorderLayout());
+        this.importer = importer;
+        setBorder(BorderFactory.createTitledBorder("Gallery"));
+
+        screenshotList.setLayoutOrientation(JList.HORIZONTAL_WRAP);
+        screenshotList.setVisibleRowCount(0);
+        screenshotList.setFixedCellWidth(176);
+        screenshotList.setFixedCellHeight(132);
+        screenshotList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        screenshotList.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                    boolean selected, boolean hasFocus) {
+                GalleryEntry entry = (GalleryEntry) value;
+                putClientProperty("html.disable", true);
+                super.getListCellRendererComponent(list, entry.filename(), index, selected, hasFocus);
+                setHorizontalAlignment(CENTER);
+                setHorizontalTextPosition(CENTER);
+                setVerticalTextPosition(BOTTOM);
+                setIcon(entry.thumbnail() == null ? UIManager.getIcon("OptionPane.warningIcon")
+                        : entry.thumbnail());
+                return this;
+            }
+        });
+        screenshotList.addListSelectionListener(event -> updateOpenButton());
+        screenshotList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent event) {
+                if (SwingUtilities.isLeftMouseButton(event) && event.getClickCount() == 2) {
+                    int index = screenshotList.locationToIndex(event.getPoint());
+                    if (index >= 0 && screenshotList.getCellBounds(index, index).contains(event.getPoint())) {
+                        screenshotList.setSelectedIndex(index);
+                        openSelectedScreenshot();
+                    }
+                }
+            }
+        });
+        screenshotList.registerKeyboardAction(event -> openSelectedScreenshot(),
+                KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), JComponent.WHEN_FOCUSED);
+
+        openButton.setEnabled(false);
+        openButton.addActionListener(event -> openSelectedScreenshot());
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        actions.add(openButton);
+        JPanel footer = new JPanel(new BorderLayout(8, 0));
+        footer.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 0));
+        footer.add(galleryMessage, BorderLayout.CENTER);
+        footer.add(actions, BorderLayout.EAST);
+
+        add(new JScrollPane(screenshotList), BorderLayout.CENTER);
+        add(footer, BorderLayout.SOUTH);
+    }
+
+    void refresh() {
+        if (galleryLoader != null) {
+            galleryLoader.cancel(true);
+        }
+        galleryLoader = new SwingWorker<>() {
+            @Override
+            protected List<GalleryEntry> doInBackground() throws IOException {
+                List<GalleryEntry> entries = new ArrayList<>();
+                for (Path file : importer.listScreenshots()) {
+                    if (isCancelled()) {
+                        break;
+                    }
+                    ImageIcon thumbnail;
+                    try {
+                        thumbnail = ScreenshotImages.thumbnail(file);
+                    } catch (IOException | IllegalArgumentException exception) {
+                        thumbnail = null;
+                    }
+                    entries.add(new GalleryEntry(file, thumbnail));
+                }
+                return entries;
+            }
+
+            @Override
+            protected void done() {
+                if (this != galleryLoader || isCancelled()) {
+                    return;
+                }
+                try {
+                    List<GalleryEntry> entries = get();
+                    screenshotList.setListData(entries.toArray(GalleryEntry[]::new));
+                    galleryMessage.setText(switch (entries.size()) {
+                        case 0 -> "No screenshots yet";
+                        case 1 -> "1 saved screenshot";
+                        default -> entries.size() + " saved screenshots";
+                    });
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException exception) {
+                    galleryMessage.setText("Could not load the screenshots");
+                }
+            }
+        };
+        galleryLoader.execute();
+    }
+
+    private void updateOpenButton() {
+        openButton.setEnabled(!opening && !screenshotList.isSelectionEmpty());
+    }
+
+    private void openSelectedScreenshot() {
+        GalleryEntry entry = screenshotList.getSelectedValue();
+        if (entry == null || opening) {
+            return;
+        }
+        opening = true;
+        updateOpenButton();
+
+        new SwingWorker<BufferedImage, Void>() {
+            @Override
+            protected BufferedImage doInBackground() throws IOException {
+                return ScreenshotImages.read(entry.file());
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    showFullSize(entry.filename(), get());
+                } catch (InterruptedException exception) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException exception) {
+                    JOptionPane.showMessageDialog(ScreenshotGallery.this,
+                            "Could not open " + entry.filename() + ".",
+                            "Open Screenshot", JOptionPane.ERROR_MESSAGE);
+                } finally {
+                    opening = false;
+                    updateOpenButton();
+                }
+            }
+        }.execute();
+    }
+
+    private void showFullSize(String filename, BufferedImage image) {
+        JDialog viewer = new JDialog(SwingUtilities.getWindowAncestor(this), filename,
+                Dialog.ModalityType.DOCUMENT_MODAL);
+        viewer.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        JLabel picture = new JLabel(new ImageIcon(image), JLabel.LEFT);
+        picture.setVerticalAlignment(JLabel.TOP);
+        viewer.add(new JScrollPane(picture));
+
+        GraphicsConfiguration screen = getGraphicsConfiguration();
+        Rectangle bounds = screen.getBounds();
+        Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(screen);
+        int maxWidth = bounds.width - insets.left - insets.right - 40;
+        int maxHeight = bounds.height - insets.top - insets.bottom - 40;
+        viewer.setSize(Math.min(maxWidth, Math.max(260, image.getWidth() + 40)),
+                Math.min(maxHeight, Math.max(180, image.getHeight() + 64)));
+        viewer.setLocationRelativeTo(this);
+        viewer.setVisible(true);
+    }
+
+    private record GalleryEntry(Path file, ImageIcon thumbnail) {
+        String filename() {
+            return file.getFileName().toString();
+        }
+    }
+}
