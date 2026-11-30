@@ -61,6 +61,7 @@ public class ScreenshotOrganizer extends JFrame {
         toolbar.add(searchField);
 
         ScreenshotTags tags = new ScreenshotTags(metadata, gallery::updateSearchResults);
+        // The tag panel follows the gallery selection, and saved tag changes reapply the search.
         gallery.addSelectionListener(tags::showTags);
 
         add(toolbar, BorderLayout.NORTH);
@@ -94,6 +95,7 @@ public class ScreenshotOrganizer extends JFrame {
         importButton.setEnabled(false);
         importButton.setText("Importing...");
 
+        // Copy and check files in the background. Swing calls done() on the UI thread.
         new SwingWorker<List<String>, Void>() {
             @Override
             protected List<String> doInBackground() {

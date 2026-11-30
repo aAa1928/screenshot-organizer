@@ -13,6 +13,7 @@
 # Package Files #
 *.jar
 !/releases/mvp/screenshot-organizer-mvp.jar
+!/releases/final/screenshot-organizer-final.jar
 *.war
 *.nar
 *.ear

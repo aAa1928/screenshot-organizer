@@ -50,6 +50,7 @@ class ScreenshotMetadata {
         }
         Map<String, List<String>> updated = new LinkedHashMap<>(tagsByFilename);
         for (Path screenshot : screenshots) {
+            // Register files already on disk without resetting their saved tags.
             updated.putIfAbsent(screenshot.getFileName().toString(), List.of());
         }
         if (!updated.equals(tagsByFilename)) {
@@ -64,6 +65,7 @@ class ScreenshotMetadata {
     }
 
     int addTag(List<Path> screenshots, String tag) throws IOException {
+        // Prepare all changes before saving so the whole selection is updated together.
         Map<String, List<String>> updated = new LinkedHashMap<>(tagsByFilename);
         int added = 0;
         for (Path screenshot : screenshots) {
@@ -115,6 +117,7 @@ class ScreenshotMetadata {
             throw new IOException("Could not load the collection file.");
         }
 
+        // Write a complete replacement beside the old file before moving it into place.
         Path temporaryFile = Files.createTempFile(file.getParent(), "collection-", ".tmp");
         try {
             Files.writeString(temporaryFile, gson.toJson(updated));

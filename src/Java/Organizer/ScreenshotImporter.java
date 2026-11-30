@@ -49,6 +49,7 @@ class ScreenshotImporter {
         int extensionStart = filename.lastIndexOf('.');
         String extension = filename.substring(extensionStart);
         Files.createDirectories(folder);
+        // Use a temporary extension so the gallery only sees fully checked imports.
         Path temporaryCopy = Files.createTempFile(folder, "import-", ".tmp");
         try {
             Files.copy(source, temporaryCopy, StandardCopyOption.REPLACE_EXISTING);

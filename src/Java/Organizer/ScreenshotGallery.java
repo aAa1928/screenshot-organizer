@@ -138,7 +138,9 @@ class ScreenshotGallery extends JPanel {
                     .toList();
         }
 
+        // A filter can change the list indices, so restore the selection by file path.
         Set<Path> selected = new HashSet<>(selectedFiles());
+        // Let the tag panel see only the final selection after the model is replaced.
         screenshotList.setValueIsAdjusting(true);
         try {
             screenshotList.setListData(results.toArray(GalleryEntry[]::new));
@@ -193,6 +195,7 @@ class ScreenshotGallery extends JPanel {
 
             @Override
             protected void done() {
+                // An earlier refresh may finish after a newer one has started.
                 if (this != galleryLoader || isCancelled()) {
                     return;
                 }
@@ -263,6 +266,7 @@ class ScreenshotGallery extends JPanel {
         picture.setVerticalAlignment(JLabel.TOP);
         viewer.add(new JScrollPane(picture));
 
+        // Cap the window to the usable screen area. The scroll pane still holds the full-size image.
         GraphicsConfiguration screen = getGraphicsConfiguration();
         Rectangle bounds = screen.getBounds();
         Insets insets = Toolkit.getDefaultToolkit().getScreenInsets(screen);

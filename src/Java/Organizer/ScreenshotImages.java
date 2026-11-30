@@ -37,6 +37,7 @@ class ScreenshotImages {
                 reader.setInput(input, true, true);
                 int width = reader.getWidth(0);
                 int height = reader.getHeight(0);
+                // Use one scale factor to fit both limits without distorting or enlarging the image.
                 double scale = Math.min(1, Math.min((double) PREVIEW_WIDTH / width,
                         (double) PREVIEW_HEIGHT / height));
                 int previewWidth = Math.max(1, (int) Math.round(width * scale));

@@ -80,6 +80,7 @@ class ScreenshotTags extends JPanel {
     }
 
     private void refreshTags() {
+        // The tag list describes one screenshot. With multiple selected, Add still works for the group.
         Path screenshot = singleScreenshot();
         List<String> tags = screenshot == null ? List.of() : metadata.tagsFor(screenshot);
         tagList.setListData(tags.toArray(String[]::new));
@@ -143,6 +144,7 @@ class ScreenshotTags extends JPanel {
         Path screenshot = singleScreenshot();
         int index = tagList.getSelectedIndex();
         String replacement = JOptionPane.showInputDialog(this, "Edit tag", tagList.getSelectedValue());
+        // A gallery refresh can change the selection while the dialog is open.
         if (replacement == null || !screenshot.equals(singleScreenshot())) {
             return;
         }

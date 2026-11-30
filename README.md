@@ -1,53 +1,90 @@
 # Screenshot Organizer
 
-A Java desktop application that helps users organize and find saved screenshots through tags and a searchable gallery.
+Useful screenshots often get buried in a cluttered folder. Screenshot Organizer is a desktop app that lets you import screenshots, give them tags such as `Lecture Notes`, and find them again by searching those tags.
 
-## Project Goal
+## Start Here
 
-Useful screenshots often get buried in cluttered folders. This project aims to make them easier to retrieve by letting users import screenshots, assign descriptive tags, and search their collection.
+Use the **final version** for everyday use. It includes duplicate prevention and bulk tagging. The separate MVP build is available below for grading.
 
-## MVP Scope
+1. Install Java 21 for your computer. On Windows, choose the Windows installer for your machine and reopen PowerShell after installing. [Download Java 21](https://adoptium.net/temurin/releases/?version=21)
+2. Create a folder you can write to, such as **Screenshot Organizer** in **Documents**. Save the downloaded file there and keep its name as `screenshot-organizer-final.jar`. A JAR is a file that holds the app and its libraries. [Download the final app](releases/final/screenshot-organizer-final.jar?raw=true)
+3. Open a terminal in that folder. On Windows, open the folder in File Explorer, click the address bar at the top, type `powershell`, and press Enter. On macOS, open Terminal, type `cd` followed by a space, drag the folder from Finder into Terminal, and press Return. On Linux, use your file manager's **Open in Terminal** option if available.
+4. Type `java -version` and press Enter. Check that the version starts with `21`, then run this command.
 
-- Import PNG and JPG screenshots into a local collection.
-- Browse image previews in a gallery and open selected screenshots.
-- Add, edit, and remove tags.
-- Search and filter screenshots by tags.
-- Save images and metadata locally so the collection persists between sessions.
+   ```sh
+   java -jar screenshot-organizer-final.jar
+   ```
 
-## Future Plans
+The **Screenshot Organizer** window will open. The gallery is empty the first time you run it. Java is enough to run the downloaded app. Git and Maven are only needed for the source instructions below.
 
-- Recognize text inside screenshots to make their contents searchable.
-- Organize screenshots into named collections.
+## Use the App
 
-## Duplicate Prevention
+1. **Import screenshots.** Click **Import Screenshots**, find your PNG, JPG, or JPEG files, and select **Open**. You can select more than one file in the picker. The app copies the images to its own folder and leaves your originals where they are. Identical files are skipped even if they have different names. The import dialog names the existing copy. If two different images have the same name, the new copy gets a suffix such as `notes-2.png`.
+2. **Browse and open images.** The gallery shows a small preview and filename for each screenshot. Select one and click **Open Screenshot**, press Enter with the gallery focused, or double-click the preview. The viewer shows the original size. Use the scrollbars if the image is larger than the window. Close the viewer to return to the gallery.
+3. **Add, edit, or remove a tag.** Click a screenshot. In the **Tags** panel on the right, type a label in **New tag** and click **Add** or press Enter. To rename or remove a tag, select it in the panel, then click **Edit** or **Remove**. Tags can include spaces.
+4. **Tag several screenshots at once.** Hold **Ctrl** on Windows or Linux (**Command** on macOS) and click each thumbnail you want. To select a range, click the first thumbnail, then hold **Shift** and click the last. Check the selection count in the **Tags** panel, enter a tag, and click **Add**. The app adds it wherever it is missing and reports how many screenshots changed. Choose one screenshot when editing or removing a tag.
+5. **Find a screenshot.** Type part of a tag into **Search tags** at the top. For example, `lec` finds screenshots tagged `Lecture Notes`. Capitalization does not affect the results. Clear the field to see the whole gallery again.
+6. **Close and reopen.** Tag changes save automatically. Close the main window to exit. Run the same command from the same folder to see your screenshots and tags again.
 
-The current version skips an import if the file is identical to one already in the collection, even when the filenames differ. The import dialog names the existing copy. Images that have been edited or re-encoded can still import as separate files.
+Duplicate prevention compares file contents. An edited or re-encoded image can still import as a separate file. Search uses the tags you add.
 
-## Bulk Tagging
+## Where Your Collection Is Saved
 
-In the gallery, hold **Ctrl** and click thumbnails to select them individually, or hold **Shift** and click to select a range. Type a tag and click **Add** or press Enter. The app saves the tag on each selected screenshot that does not already have it. To edit or remove a tag, select one screenshot.
+The app creates a `screenshots` folder in the folder you ran the command from. It contains the imported image copies and a file named `collection.json` that records their filenames and tags. To back up your collection, close the app and copy the entire `screenshots` folder. To use a backup in a new location, put the backup folder beside the JAR and launch from there.
 
-## Tech Stack
+## Troubleshooting
 
-- **Language:** Java
-- **Interface:** Java Swing
-- **File selection:** JFileChooser
-- **Image handling:** ImageIO and Java image-scaling utilities
-- **File management:** java.nio.file
-- **Metadata:** JSON using Gson
-- **Build tool:** Maven
-- **Version control:** Git and GitHub
+| What you see | What to do |
+| --- | --- |
+| The terminal cannot find `java`, or reports an older Java version | Install Java 21, close and reopen the terminal, then run `java -version` again. |
+| `Unable to access jarfile` | Open the terminal from the folder that contains the JAR and check the filename. If your browser renamed the download, use the actual filename or rename it back. |
+| No screenshots after reopening | Launch the app from the original folder. Check that it still contains your `screenshots` folder and clear **Search tags**. |
+| An image fails to import or open | Check whether it opens in your usual image viewer and is a real PNG or JPEG. If the imported copy was moved, put it back in the app's `screenshots` folder. You can also import a working copy. |
+| A tag change cannot be saved | Check that you can write to the `screenshots` folder and close any editor that has `collection.json` open. Retry the change. |
+| **Saved Tags Unavailable** appears | Images can still be browsed. Close the app, keep a copy of the unreadable `collection.json`, and restore a working backup if you have one. Reopen the app to reload the tags. |
 
-The MVP uses local files and does not require an external API or internet connection.
+## Quick Demo
 
-## Design Documents
+Import two different screenshots and a renamed copy of one of them. The gallery should show two images and the import dialog should identify the duplicate. Select both images, add the tag `Lecture Notes`, and search for `lec`. Close and reopen the app from the same folder, then search again and open one of the results.
 
-- [Eisenhower Matrix](docs/eisenhower-matrix.pdf)
-- [System Diagram Source](docs/system-diagram.drawio)
+## MVP Submission
 
-![System diagram](docs/system-diagram.png)
+[Download the MVP JAR](releases/mvp/screenshot-organizer-mvp.jar?raw=true) or [browse the exact MVP source at commit `da9f4cd`](https://github.com/aAa1928/screenshot-organizer/tree/da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf). Follow **Start Here** using a separate folder and run `java -jar screenshot-organizer-mvp.jar` in place of the final app command.
 
-## Build Milestones
+If you prefer to clone the repository to get the MVP JAR, install Git and run the following from the folder where you keep projects.
+
+```sh
+git clone https://github.com/aAa1928/screenshot-organizer.git screenshot-organizer-mvp
+cd screenshot-organizer-mvp
+java -jar releases/mvp/screenshot-organizer-mvp.jar
+```
+
+## Run from Source
+
+You need Git, JDK 21, and Maven. In a terminal, go to the folder where you want to keep the project and run:
+
+```sh
+git clone https://github.com/aAa1928/screenshot-organizer.git
+cd screenshot-organizer
+mvn clean compile exec:java
+```
+
+If you already cloned the project, open a terminal in its root folder and run only the Maven command. To build and run the exact MVP source in a separate checkout, use:
+
+```sh
+git clone https://github.com/aAa1928/screenshot-organizer.git screenshot-organizer-mvp-source
+cd screenshot-organizer-mvp-source
+git checkout --detach da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf
+mvn clean compile exec:java
+```
+
+## Project History
+
+The MVP covers importing PNG and JPEG files, browsing and opening screenshots, managing and searching tags, and keeping the collection after a restart. The final version adds [duplicate prevention](https://github.com/aAa1928/screenshot-organizer/pull/1) and [bulk tagging](https://github.com/aAa1928/screenshot-organizer/pull/2). Each feature was developed on its own branch and merged through a pull request.
+
+The app uses Java Swing for the interface, ImageIO for previews, and Gson to save local tags. Maven builds the source.
+
+### MVP Milestones
 
 1. Set up the repository, Maven project, and Gson dependency.
 2. Create the Swing application window.
@@ -58,66 +95,14 @@ The MVP uses local files and does not require an external API or internet connec
 7. Implement tag search.
 8. Handle errors and document usage.
 
-## Project Status
+### Design Documents
 
-All eight MVP milestones are complete. The app imports PNG and JPEG files, shows previews, opens screenshots at full size, and saves and searches tags.
+- [Eisenhower Matrix](docs/eisenhower-matrix.pdf)
+- [System Diagram Source](docs/system-diagram.drawio)
 
-## MVP Submission
+![System diagram](docs/system-diagram.png)
 
-### Run the packaged MVP
+### Future Plans
 
-Install Java 21 and check it with `java -version`. With Git installed, open a terminal in the folder where you want to keep the project and run:
-
-```sh
-git clone https://github.com/aAa1928/screenshot-organizer.git screenshot-organizer-mvp
-cd screenshot-organizer-mvp
-java -jar releases/mvp/screenshot-organizer-mvp.jar
-```
-
-You can also [download the MVP JAR directly](releases/mvp/screenshot-organizer-mvp.jar?raw=true). Save it in its own folder, open a terminal in that folder, and run `java -jar screenshot-organizer-mvp.jar`. The JAR includes its dependencies and runs without Maven.
-
-### Run the exact MVP source
-
-[Browse the MVP source at commit `da9f4cd`](https://github.com/aAa1928/screenshot-organizer/tree/da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf). To build it locally, install Git, JDK 21, and Maven. Open a terminal in the folder where you want to keep a separate copy of the MVP source and run:
-
-```sh
-git clone https://github.com/aAa1928/screenshot-organizer.git screenshot-organizer-mvp-source
-cd screenshot-organizer-mvp-source
-git checkout --detach da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf
-mvn clean compile exec:java
-```
-
-## Run the Current Version from Source
-
-With Git, JDK 21, and Maven installed, run the following from the folder where you want to keep the project. If you already cloned the repository, open its root folder and run only the Maven command.
-
-```sh
-git clone https://github.com/aAa1928/screenshot-organizer.git
-cd screenshot-organizer
-mvn clean compile exec:java
-```
-
-## Use the Application
-
-The Screenshot Organizer window opens. Close the window to exit.
-
-Click **Import Screenshots** to select one or more PNG, JPG, or JPEG files. The app copies them into a `screenshots/` folder in the directory you ran the command from. If a filename is already taken, the new copy gets a numbered suffix, such as `example-2.png`. The originals stay in place.
-
-The gallery shows previews and the total saved count after each import and when you reopen the app. Select a preview and click **Open Screenshot**, press Enter, or double-click the preview. The viewer shows the image at its original size. Scroll to see any part that extends beyond the window.
-
-Select a screenshot to see its tags. Type a tag in the **New tag** field and click **Add** or press Enter. Select an existing tag and click **Edit** to rename it or **Remove** to delete it. Tags can contain spaces, and duplicate tags on the same screenshot are treated as the same regardless of capitalization.
-
-The app saves screenshot filenames and their tags in `screenshots/collection.json`. Changes save automatically. When you reopen the app, the gallery shows the images from `screenshots/`, including files imported before JSON saving was added. Select a screenshot to see its saved tags.
-
-Type in **Search tags** to filter the gallery as you type. A screenshot matches when any of its tags contains the search text, regardless of capitalization. For example, `lec` finds `Lecture Notes`. Clear the field to show all screenshots again.
-
-## Quick MVP Check
-
-Import a PNG or JPEG, select its preview, and add a tag such as `Lecture Notes`. Close and reopen the app from the same folder, then type `lec` in **Search tags**. The screenshot should appear. Select it to see its saved tag, then open it at full size.
-
-## Troubleshooting
-
-- **An image failed to import.** Check that the file opens in an image viewer and is a PNG or JPEG. Renaming an extension does not convert the image. If you selected several files, the import dialog lists the ones that failed.
-- **A preview shows a warning icon or an image won't open.** Check the copy in `screenshots/`. If you moved it, restore it to that folder or import the original again. If the copy is unreadable, import a working copy.
-- **Tags couldn't be saved.** Make sure the app can write to `screenshots/` and that another program isn't locking `collection.json`. Retry the tag change once the file is writable.
-- **Saved tags are unavailable.** The app keeps an unreadable `screenshots/collection.json` in place. Close the app, keep a copy of that file, and restore a known-good backup if you have one. Reopen the app to load it again.
+- Recognize text inside screenshots so it can be searched.
+- Organize screenshots into named collections.
