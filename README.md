@@ -43,7 +43,9 @@ The app creates a `screenshots` folder in the folder you ran the command from. I
 | A tag change cannot be saved | Check that you can write to the `screenshots` folder and close any editor that has `collection.json` open. Retry the change. |
 | **Saved Tags Unavailable** appears | Images can still be browsed. Close the app, keep a copy of the unreadable `collection.json`, and restore a working backup if you have one. Reopen the app to reload the tags. |
 
-## Quick Demo
+## Demo
+
+[Watch the Screenshot Organizer demo video](https://drive.google.com/file/d/1-_AVAQ-2H3hZBOG2j_XwHzkvRazY1Q1m/view?usp=sharing)
 
 Import two different screenshots and a renamed copy of one of them. The gallery should show two images and the import dialog should identify the duplicate. Select both images, add the tag `Lecture Notes`, and search for `lec`. Close and reopen the app from the same folder, then search again and open one of the results.
 
@@ -84,25 +86,24 @@ The MVP covers importing PNG and JPEG files, browsing and opening screenshots, m
 
 The app uses Java Swing for the interface, ImageIO for previews, and Gson to save local tags. Maven builds the source.
 
-### MVP Milestones
+## Roadmap
 
-1. Set up the repository, Maven project, and Gson dependency.
-2. Create the Swing application window.
-3. Implement screenshot import.
-4. Display the gallery and open selected images.
-5. Add tag management.
-6. Save and reload the collection using JSON.
-7. Implement tag search.
-8. Handle errors and document usage.
+- [x] Set up the repository, Maven project, and Gson dependency.
+- [x] Create the Swing application window.
+- [x] Implement screenshot import.
+- [x] Display the gallery and open selected images.
+- [x] Add tag management.
+- [x] Save and reload the collection using JSON.
+- [x] Implement tag search.
+- [x] Handle errors and document usage.
+- [x] Prevent duplicate screenshot imports.
+- [x] Add bulk tagging.
+- [ ] Recognize text inside screenshots so it can be searched.
+- [ ] Organize screenshots into named collections.
 
-### Design Documents
+## Design Documents
 
 - [Eisenhower Matrix](docs/eisenhower-matrix.pdf)
 - [System Diagram Source](docs/system-diagram.drawio)
 
 ![System diagram](docs/system-diagram.png)
-
-### Future Plans
-
-- Recognize text inside screenshots so it can be searched.
-- Organize screenshots into named collections.
