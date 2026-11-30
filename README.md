@@ -7,7 +7,7 @@ Useful screenshots often get buried in a cluttered folder. Screenshot Organizer 
 Use the **final version** for everyday use. It includes duplicate prevention and bulk tagging. The separate MVP build is available below for grading.
 
 1. Install Java 21 for your computer. On Windows, choose the Windows installer for your machine and reopen PowerShell after installing. [Download Java 21](https://adoptium.net/temurin/releases/?version=21)
-2. Create a folder you can write to, such as **Screenshot Organizer** in **Documents**. Save the downloaded file there and keep its name as `screenshot-organizer-final.jar`. A JAR is a file that holds the app and its libraries. [Download the final app](releases/final/screenshot-organizer-final.jar?raw=true)
+2. Create a folder you can write to, such as **Screenshot Organizer** in **Documents**. Save the downloaded file there and keep its name as `screenshot-organizer-final.jar`. A JAR is a file that holds the app and its libraries. [Download the final app](https://github.com/aAa1928/screenshot-organizer/raw/b38c2bd71071afbc85677ac26927c1bfd475dbb8/releases/final/screenshot-organizer-final.jar)
 3. Open a terminal in that folder. On Windows, open the folder in File Explorer, click the address bar at the top, type `powershell`, and press Enter. On macOS, open Terminal, type `cd` followed by a space, drag the folder from Finder into Terminal, and press Return. On Linux, use your file manager's **Open in Terminal** option if available.
 4. Type `java -version` and press Enter. Check that the version starts with `21`, then run this command.
 
@@ -49,7 +49,7 @@ Import two different screenshots and a renamed copy of one of them. The gallery 
 
 ## MVP Submission
 
-[Download the MVP JAR](releases/mvp/screenshot-organizer-mvp.jar?raw=true) or [browse the exact MVP source at commit `da9f4cd`](https://github.com/aAa1928/screenshot-organizer/tree/da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf). Follow **Start Here** using a separate folder and run `java -jar screenshot-organizer-mvp.jar` in place of the final app command.
+[Download the MVP JAR](https://github.com/aAa1928/screenshot-organizer/raw/refs/heads/main/releases/mvp/screenshot-organizer-mvp.jar) or [browse the exact MVP source at commit `da9f4cd`](https://github.com/aAa1928/screenshot-organizer/tree/da9f4cd99e8be4cdf8ad8829999b4843e6f7dbdf). Follow **Start Here** using a separate folder and run `java -jar screenshot-organizer-mvp.jar` in place of the final app command.
 
 If you prefer to clone the repository to get the MVP JAR, install Git and run the following from the folder where you keep projects.
 
